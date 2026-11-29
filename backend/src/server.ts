@@ -2,10 +2,12 @@ import http from 'node:http';
 import { createApp } from './app';
 import { connectDatabase, disconnectDatabase } from './config/database';
 import { env } from './config/env';
+import { ensureDefaultCategories } from './modules/categories/category.service';
 import { initSocket } from './sockets/socket';
 
 async function startServer(): Promise<void> {
   await connectDatabase();
+  await ensureDefaultCategories();
 
   const app = createApp();
   const httpServer = http.createServer(app);
