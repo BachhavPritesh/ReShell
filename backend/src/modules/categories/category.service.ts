@@ -4,6 +4,39 @@ import { slugify } from '../../utils/slugify';
 import { Product } from '../products/product.model';
 import { Category, type CategoryDocument } from './category.model';
 
+export const DEFAULT_CATEGORIES = [
+  { name: 'Electronics', icon: 'laptop', sortOrder: 1 },
+  { name: 'Mobiles', icon: 'smartphone', sortOrder: 2 },
+  { name: 'Computers', icon: 'monitor', sortOrder: 3 },
+  { name: 'Fashion', icon: 'shirt', sortOrder: 4 },
+  { name: 'Home & Furniture', icon: 'sofa', sortOrder: 5 },
+  { name: 'Vehicles', icon: 'car', sortOrder: 6 },
+  { name: 'Books', icon: 'book-open', sortOrder: 7 },
+  { name: 'Sports', icon: 'dumbbell', sortOrder: 8 },
+  { name: 'Accessories', icon: 'watch', sortOrder: 9 },
+  { name: 'Other', icon: 'package', sortOrder: 10 },
+] as const;
+
+export async function ensureDefaultCategories(): Promise<number> {
+  for (const category of DEFAULT_CATEGORIES) {
+    const slug = slugify(category.name);
+    await Category.findOneAndUpdate(
+      { slug },
+      {
+        $setOnInsert: {
+          name: category.name,
+          slug,
+          icon: category.icon,
+          sortOrder: category.sortOrder,
+          isActive: true,
+        },
+      },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+    );
+  }
+  return DEFAULT_CATEGORIES.length;
+}
+
 interface CategoryInput {
   name?: string;
   description?: string;
